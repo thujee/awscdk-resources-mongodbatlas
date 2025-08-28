@@ -67,6 +67,7 @@ export class AtlasBasicPrivateEndpoint extends Construct {
       this,
       "atlas-private-endpoint-service-".concat(id),
       {
+        profile: props.profile,
         projectId: this.atlasBasic.mProject.attrId,
         region: region.toUpperCase().replace(/-/g, "_"),
         cloudProvider: CfnPrivateEndpointServicePropsCloudProvider.AWS,
