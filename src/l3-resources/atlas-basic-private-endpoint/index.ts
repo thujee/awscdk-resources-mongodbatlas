@@ -18,9 +18,9 @@ import {
   CfnPrivateEndpointAws,
   CfnPrivateEndpointService,
   CfnPrivateEndpointServicePropsCloudProvider,
-} from "../../index";
-import { AtlasBasic } from "../atlas-basic";
-import { AtlasBasicProps } from "../common/props";
+  AtlasBasic,
+  AtlasBasicProps,
+} from "awscdk-resources-mongodbatlas";
 
 /** @type {*} */
 const privateEndpointDefaults = {
@@ -48,11 +48,7 @@ export class AtlasBasicPrivateEndpoint extends Construct {
    * @param {AtlasBasicPrivateEndpointProps} props
    * @memberof AtlasBasicPrivateEndpoint
    */
-  constructor(
-    scope: Construct,
-    id: string,
-    props: AtlasBasicPrivateEndpointProps
-  ) {
+  constructor(scope: Construct, id: string, props: AtlasBasicPrivateEndpointProps) {
     super(scope, id);
     validate(props);
     // Validation for atlas basic would be delegated to the library
@@ -67,10 +63,11 @@ export class AtlasBasicPrivateEndpoint extends Construct {
       this,
       "atlas-private-endpoint-service-".concat(id),
       {
+        profile: props.profile,
         projectId: this.atlasBasic.mProject.attrId,
         region: region.toUpperCase().replace(/-/g, "_"),
         cloudProvider: CfnPrivateEndpointServicePropsCloudProvider.AWS,
-      }
+      },
     );
 
     this.awsPrivateEndpoint = new ec2.CfnVPCEndpoint(
@@ -81,7 +78,7 @@ export class AtlasBasicPrivateEndpoint extends Construct {
         subnetIds: [props.privateEndpointProps.awsSubnetId],
         vpcEndpointType: privateEndpointDefaults.vpcEndpointType,
         vpcId: props.privateEndpointProps.awsVpcId,
-      }
+      },
     );
 
     this.awsPrivateEndpoint.addDependency(this.privateEndpointService);
@@ -90,10 +87,11 @@ export class AtlasBasicPrivateEndpoint extends Construct {
       this,
       "atlas-private-endpoint-".concat(id),
       {
+        profile: props.profile,
         projectId: this.atlasBasic.mProject.attrId,
         endpointServiceId: this.privateEndpointService.attrId,
         id: this.awsPrivateEndpoint.ref,
-      }
+      },
     );
 
     this.privateEndpointAws.addDependency(this.awsPrivateEndpoint);
